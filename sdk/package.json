@@ -1,0 +1,17 @@
+{
+  "name": "@xrayvault/sdk",
+  "version": "0.1.0",
+  "description": "Read-only Stellar Testnet client for XRayVault",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "exports": { ".": { "types": "./dist/src/index.d.ts", "default": "./dist/src/index.js" } },
+  "files": ["dist/src", "README.md"],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "test": "npm run build --silent && node --test dist/test/client.test.js",
+    "live": "node --input-type=module -e 'import {XRayVaultClient} from \"./dist/src/index.js\"; const client = new XRayVaultClient(); const check = await client.checkLive(); const note = await client.getNote(1n); console.log(check, {status: note.status, ledger: note.latestLedger}); if (check.health.status !== \"healthy\" || note.status !== \"found\") process.exitCode = 1;'"
+  },
+  "devDependencies": { "@types/node": "20.19.43", "typescript": "5.9.3" }
+}

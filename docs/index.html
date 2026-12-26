@@ -1,209 +1,98 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>XRayVault — Stellar Protocol 25/30 ZK Privacy Vault</title>
-  <style>
-    :root {
-      --bg: #07090e;
-      --panel: #0f131d;
-      --border: #1e2638;
-      --accent: #f5b700;
-      --cyan: #38bdf8;
-      --green: #22c55e;
-      --text: #e2e8f0;
-      --muted: #94a3b8;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: Inter, system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top right, #111827, var(--bg) 60%);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 28px 20px 60px;
-    }
-    .wrap { max-width: 1060px; margin: 0 auto; }
-    header {
-      display: flex; justify-content: space-between; align-items: center;
-      flex-wrap: wrap; gap: 16px; margin-bottom: 28px;
-      padding-bottom: 18px; border-bottom: 1px solid var(--border);
-    }
-    .brand h1 { font-size: 1.55rem; letter-spacing: -0.02em; }
-    .brand h1 span { color: var(--accent); }
-    .brand p { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
-    .pill {
-      display: inline-flex; align-items: center; gap: 8px;
-      background: rgba(34, 197, 94, 0.12); border: 1px solid rgba(34, 197, 94, 0.35);
-      color: #86efac; padding: 6px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
-    }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 22px; }
-    .card {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px;
-    }
-    .card h3 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 8px; }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82rem; word-break: break-all; }
-    a { color: var(--cyan); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    .lens-bar {
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
-      background: #121826; border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px; margin-bottom: 20px;
-    }
-    .btn {
-      background: var(--accent); color: #090b10; border: none; border-radius: 10px;
-      padding: 10px 16px; font-weight: 700; cursor: pointer; font-size: 0.88rem;
-    }
-    .btn.secondary {
-      background: #1e293b; color: var(--text); border: 1px solid #334155;
-    }
-    .note-box {
-      background: #0b0f18; border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-top: 12px;
-    }
-    .row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed #1e293b; gap: 12px; flex-wrap: wrap; }
-    .row:last-child { border-bottom: none; }
-    .tag { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; padding: 2px 8px; border-radius: 6px; font-size: 0.78rem; }
-    .tag.gold { background: rgba(245, 183, 0, 0.14); color: #fde047; }
-    .tx-list { display: grid; gap: 10px; margin-top: 12px; }
-    .tx-item {
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
-      background: #0b0f18; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
-    }
-    footer { margin-top: 28px; color: var(--muted); font-size: 0.82rem; text-align: center; }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore a Stellar Testnet vault for agent payments, commitment accounting and selective auditor disclosure.">
+  <meta name="theme-color" content="#080d17">
+  <title>XRayVault — Stellar Testnet Explorer</title>
+  <link rel="icon" href="./logo.jpg" type="image/jpeg">
+  <link rel="stylesheet" href="./vault.css">
+  <script src="./vault.js" defer></script>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <div class="brand">
-        <h1><span>XRayVault</span> · Stellar Protocol 25/30 ZK Privacy</h1>
-        <p>BN254 Pedersen Commitments (CAP-0074) + Poseidon2 Nullifiers (CAP-0075) + Selective Compliance</p>
-      </div>
-      <div class="pill" id="rpc-status">● Stellar Testnet (Protocol 30)</div>
-    </header>
-
-    <div class="grid">
-      <div class="card">
-        <h3>Deployed Contract (Testnet)</h3>
-        <div class="mono">
-          <a href="https://stellar.expert/explorer/testnet/contract/CBE7YSQPAMU66Q5GWUSHX6DJGYLMSR4GGOZAQ7IROY5UKNZYISY6V2FZ" target="_blank">
-            CBE7YSQPAMU66Q5GWUSHX6DJGYLMSR4GGOZAQ7IROY5UKNZYISY6V2FZ
-          </a>
-        </div>
-      </div>
-      <div class="card">
-        <h3>Backing Asset (Native XLM SAC)</h3>
-        <div class="mono">
-          <a href="https://stellar.expert/explorer/testnet/contract/CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC" target="_blank">
-            CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC
-          </a>
-        </div>
-      </div>
-      <div class="card">
-        <h3>Soroban Verification</h3>
-        <div style="font-size:1.1rem;font-weight:700;color:#86efac;">3/3 Unit Tests PASS</div>
-        <div style="color:var(--muted);font-size:0.82rem;margin-top:4px;">Homomorphic Conservation &amp; Inflation Rejection</div>
-      </div>
+<header class="top"><div class="wrap nav">
+  <a class="brand" href="./"><img src="./logo.jpg" width="36" height="36" alt=""><span>XRay<span class="accent">Vault</span></span></a>
+  <nav aria-label="Sections"><a href="#demo">Demo</a><a href="#evidence">Testnet</a><a href="#verification">Verification</a></nav>
+  <span class="network"><i></i> Stellar Testnet</span>
+</div></header>
+<main class="wrap">
+  <section class="hero" aria-labelledby="title">
+    <div class="hero-copy">
+      <p class="eyebrow"><span>01</span> STELLAR HACKS / FULL ORBIT</p>
+      <h1 id="title">Confidential payments<br>for <em>on-chain agents.</em></h1>
+      <p class="lede">An XLM treasury prototype where agents can split a note without putting the payment amount in the spend call. Owners can designate a compliance auditor for off-chain disclosure.</p>
+      <div class="actions"><a class="button primary" href="#demo" id="hero-demo">▶ &nbsp; Run 15s Judge Demo</a><a class="button" href="#evidence">Inspect Testnet evidence ↗</a></div>
+      <p class="micro">READ ONLY · NO WALLET · NO TRANSACTIONS TO SIGN</p>
     </div>
-
-    <div class="lens-bar">
-      <div>
-        <strong>Privacy Lens:</strong>
-        <span id="lens-label" class="tag">Public Chain Observer (Ciphertext Only)</span>
-      </div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <button class="btn" id="toggle-lens">Switch to Owner / Auditor View</button>
-        <button class="btn secondary" id="refresh-rpc">Query Live Testnet RPC</button>
-      </div>
+    <div class="orbit" aria-hidden="true"><div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div><span class="orbit-label ol1">CAP-0074</span><span class="orbit-label ol2">CAP-0075</span><div class="core"><img src="./logo.jpg" width="152" height="152" alt=""></div></div>
+  </section>
+  <ul class="proof-strip" aria-label="Project verification at a glance">
+    <li>Protocol 25 X-Ray · BN254 + Poseidon2</li><li><a href="#verification">8 Lean 4 Kernel Proofs</a></li><li><a href="#verification">18 Soroban Tests</a></li><li><a href="https://github.com/mahofmahof/xray-vault/tree/main/sdk">@xrayvault/sdk</a></li><li><a href="#evidence">Live Stellar Testnet</a></li>
+  </ul>
+  <section class="section" aria-labelledby="use-cases">
+    <p class="eyebrow"><span>02</span> THE VAULT</p><h2 id="use-cases">What XRayVault solves</h2>
+    <div class="three">
+      <article class="panel feature"><span class="glyph" aria-hidden="true">◈</span><span class="label">CAP-0074 / BN254</span><h3>Shielded deposits</h3><p>Turn a deposit into a BN254 Pedersen G1 commitment and a Poseidon2 tag. The note stores the point; the deposit transaction still exposes the input amount.</p></article>
+      <article class="panel feature"><span class="glyph" aria-hidden="true">⇄</span><span class="label">AGENT PAYMENTS</span><h3>Homomorphic spends</h3><p>The spend call carries zero plaintext amounts. The contract adds the output points and checks <code>c_spend + c_change == c_in</code>.</p></article>
+      <article class="panel feature"><span class="glyph" aria-hidden="true">◎</span><span class="label">CAP-0075 / POSEIDON2</span><h3>Selective compliance</h3><p><code>grant_auditor_view</code> records an auditor. Poseidon2 tags bind the supplied nullifier into output metadata; a separate on-chain set rejects reuse.</p></article>
     </div>
-
-    <div class="card">
-      <h3>Live On-Chain Shielded Note #1 (Stellar Testnet Ledger 6283090)</h3>
-      <div class="note-box" id="note-view">
-        <div class="row">
-          <span><strong>Note ID</strong></span>
-          <span class="mono">#1 (spent: false)</span>
-        </div>
-        <div class="row">
-          <span><strong>BN254 Pedersen Commitment (C = v·G + r·H)</strong></span>
-          <span class="mono">0f325938004c70c47c92400902ffdf5b88085a71beccb19be40f4a47b6ee4d591b4d1983158ed431d71b92622bbf5ddb5c6eb9f3875b934edffde6615f5f2645</span>
-        </div>
-        <div class="row">
-          <span><strong>Poseidon2 Tag (CAP-0075)</strong></span>
-          <span class="mono">6850221677254470972514607460483608631705467911849483309795976616674343194563</span>
-        </div>
-        <div class="row">
-          <span><strong>Plaintext Amount &amp; Blinding</strong></span>
-          <span class="mono" id="secret-val">🔒 HIDDEN ON-CHAIN (Zero-Knowledge Pedersen Point)</span>
+  </section>
+  <section class="section" id="demo" aria-labelledby="demo-title">
+    <p class="eyebrow"><span>03</span> INTERACTIVE WALKTHROUGH</p><h2 id="demo-title">Four steps. Fifteen seconds.</h2>
+    <p class="lede">A local replay of a 10 XLM example. The split, rejection and disclosure below are simulations, not Testnet transactions.</p>
+    <div class="panel console">
+      <div class="console-head"><span class="label"><i></i> GUIDED REPLAY / FIXTURE</span><div class="actions"><button class="button primary" id="run">▶ &nbsp; Run 15s Judge Demo</button><button class="button" id="stop" disabled>Stop</button></div></div>
+      <div class="progress" aria-hidden="true"><div id="progress-fill"></div></div>
+      <div class="console-grid">
+        <ol class="steps" id="steps">
+          <li><span>01</span><div><strong>Shielded deposit</strong><small>10 XLM → G1 commitment + tag</small></div></li>
+          <li><span>02</span><div><strong>Homomorphic agent spend</strong><small>3 + 7 example → point equality</small></div></li>
+          <li><span>03</span><div><strong>Inflation attempt rejected</strong><small>4 + 7 example → Error(Contract, #9)</small></div></li>
+          <li><span>04</span><div><strong>Selective auditor disclosure</strong><small>Grant metadata → off-chain opening preview</small></div></li>
+        </ol>
+        <div class="console-main">
+          <fieldset class="lens"><legend>Privacy lens</legend>
+            <label><input type="radio" name="lens" value="public" checked><span>Public Chain View <small>BN254 G1 + Poseidon2 Tag</small></span></label>
+            <label><input type="radio" name="lens" value="authorized"><span>Authorized View <small>Decrypted XLM Amounts · fixture</small></span></label>
+          </fieldset>
+          <div id="banner" class="banner" role="status">Ready · Start the demo to create a simulated note.</div>
+          <div class="balance"><span class="label">UNSPENT DEMO BALANCE</span><strong id="balance">No notes</strong></div>
+          <ul class="notes" id="notes" aria-label="Demo notes"></ul>
+          <p class="micro">The authorized lens displays fixture openings. Nothing is decrypted from the chain, and the toggle does not grant access.</p>
         </div>
       </div>
     </div>
-
-    <div class="card" style="margin-top:18px;">
-      <h3>Verified Stellar Testnet Transactions</h3>
-      <div class="tx-list">
-        <div class="tx-item">
-          <div><span class="tag gold">DEPLOY</span> <strong>XRayVault Wasm (15 KB)</strong></div>
-          <div class="mono"><a href="https://stellar.expert/explorer/testnet/tx/b4815c10963b6b69b969d83335abbf11bc29b834d647d800cee0d16aee27dd59" target="_blank">b4815c10…27dd59 ↗</a></div>
-        </div>
-        <div class="tx-item">
-          <div><span class="tag">INITIALIZE</span> <strong>BN254 Generators (G, H) On-Curve Check</strong></div>
-          <div class="mono"><a href="https://stellar.expert/explorer/testnet/tx/8019961f56584eacdb1249fd1900feee4b0d7ec33c641416d215af88923e5fcf" target="_blank">8019961f…3e5fcf ↗</a></div>
-        </div>
-        <div class="tx-item">
-          <div><span class="tag">SHIELDED DEPOSIT</span> <strong>10 XLM → BN254 Commitment + Poseidon2 Tag</strong></div>
-          <div class="mono"><a href="https://stellar.expert/explorer/testnet/tx/5862c504d4ede156238f218fb5004744c778d0544a9964216cbb2731ea728ac2" target="_blank">5862c504…728ac2 ↗</a></div>
-        </div>
-      </div>
+  </section>
+  <section class="section" id="evidence" aria-labelledby="evidence-title">
+    <p class="eyebrow"><span>04</span> DEPLOYMENT EVIDENCE</p><h2 id="evidence-title">Inspect the real Testnet vault</h2>
+    <div class="evidence">
+      <article class="panel padded"><div class="card-head"><h3>Network telemetry</h3><button class="button compact" id="refresh">Refresh</button></div>
+        <p id="rpc-status" role="status">Connecting to Soroban RPC…</p>
+        <dl class="metrics"><div><dt>Latest ledger</dt><dd id="ledger">—</dd></div><div><dt>Host protocol</dt><dd id="protocol">—</dd></div></dl>
+        <details><summary>Live ledger entry · Note #1</summary><p id="live-note-status">Reading persistent contract data…</p><dl id="live-note" hidden><dt>G1 commitment</dt><dd id="live-commit" class="mono"></dd><dt>Poseidon2 tag</dt><dd id="live-tag" class="mono"></dd></dl></details>
+        <p class="micro">RPC status is independent of the demo. Older transaction history may fall outside RPC retention.</p>
+      </article>
+      <article class="panel padded"><h3>Contract &amp; transaction links</h3><dl class="ids">
+        <dt>Vault contract</dt><dd><a href="https://stellar.expert/explorer/testnet/contract/CBE7YSQPAMU66Q5GWUSHX6DJGYLMSR4GGOZAQ7IROY5UKNZYISY6V2FZ">CBE7YSQPAMU66Q5GWUSHX6DJGYLMSR4GGOZAQ7IROY5UKNZYISY6V2FZ</a></dd>
+        <dt>Native XLM SAC</dt><dd><a href="https://stellar.expert/explorer/testnet/contract/CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC">CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC</a></dd>
+      </dl><div class="txs">
+        <a href="https://stellar.expert/explorer/testnet/tx/b4815c10963b6b69b969d83335abbf11bc29b834d647d800cee0d16aee27dd59">01 · Deploy ↗</a>
+        <a href="https://stellar.expert/explorer/testnet/tx/8019961f56584eacdb1249fd1900feee4b0d7ec33c641416d215af88923e5fcf">02 · Initialize ↗</a>
+        <a href="https://stellar.expert/explorer/testnet/tx/5862c504d4ede156238f218fb5004744c778d0544a9964216cbb2731ea728ac2">03 · Deposit 10 XLM ↗</a>
+      </div></article>
     </div>
-
-    <footer>
-      Built for <strong>Stellar Hacks: Full Orbit</strong> · Source: <a href="https://github.com/mahofmahof/xray-vault" target="_blank">github.com/mahofmahof/xray-vault</a>
-    </footer>
-  </div>
-
-  <script>
-    let ownerMode = false;
-    const toggleBtn = document.getElementById("toggle-lens");
-    const lensLabel = document.getElementById("lens-label");
-    const secretVal = document.getElementById("secret-val");
-    const rpcStatus = document.getElementById("rpc-status");
-
-    toggleBtn.onclick = () => {
-      ownerMode = !ownerMode;
-      if (ownerMode) {
-        lensLabel.textContent = "Owner / Authorized Auditor View (Decrypted)";
-        lensLabel.className = "tag gold";
-        toggleBtn.textContent = "Switch to Public Observer View";
-        secretVal.textContent = "10.0000000 XLM (100,000,000 stroops) · blinding: 987654321 · C = 10^8·G + 987654321·H";
-        secretVal.style.color = "#fde047";
-      } else {
-        lensLabel.textContent = "Public Chain Observer (Ciphertext Only)";
-        lensLabel.className = "tag";
-        toggleBtn.textContent = "Switch to Owner / Auditor View";
-        secretVal.textContent = "🔒 HIDDEN ON-CHAIN (Zero-Knowledge Pedersen Point)";
-        secretVal.style.color = "#e2e8f0";
-      }
-    };
-
-    async function checkRpc() {
-      rpcStatus.textContent = "● Checking Stellar Testnet RPC…";
-      try {
-        const res = await fetch("https://soroban-testnet.stellar.org", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getLatestLedger" })
-        });
-        const j = await res.json();
-        if (j.result && j.result.sequence) {
-          rpcStatus.textContent = `● Stellar Testnet Live · Ledger #${j.result.sequence} (Protocol ${j.result.protocolVersion})`;
-        }
-      } catch (e) {
-        rpcStatus.textContent = "● Stellar Testnet (Protocol 30)";
-      }
-    }
-
-    document.getElementById("refresh-rpc").onclick = checkRpc;
-    checkRpc();
-  </script>
+  </section>
+  <section class="section" id="verification" aria-labelledby="verification-title">
+    <p class="eyebrow"><span>05</span> VERIFICATION &amp; ARCHITECTURE</p><h2 id="verification-title">What has been verified</h2>
+    <div class="evidence">
+      <article class="panel padded"><h3>8 Lean 4 kernel proofs</h3><p>State transitions and conditional amount conservation; not a proof of the deployed Wasm or of BN254 security.</p><ul class="theorems">
+        <li><code>homomorphic_spend_conservation</code></li><li><code>inflation_impossible</code></li><li><code>nullifier_prevents_replay</code></li><li><code>spent_note_immutable</code></li><li><code>owner_only_spend_and_auditor</code></li><li><code>note_count_strictly_increasing</code></li><li><code>audit_grant_preserves_commitment_and_spent</code></li><li><code>spend_records_nullifier_and_counters</code></li>
+      </ul><a href="https://github.com/mahofmahof/xray-vault/tree/main/lean">Read the model and proof assumptions ↗</a></article>
+      <article class="panel padded"><h3>Protocol 25 primitives · Protocol 30 host</h3><ol class="pipeline"><li>XLM SAC transfer → BN254 G1 commit</li><li>Poseidon2 tag → persistent Soroban note</li><li>Owner auth + replay guard → point sum → output notes</li><li>Auditor metadata → separate off-chain disclosure</li></ol><p><strong>18 Soroban tests:</strong> all ten error variants, split and redemption, replay guards, counters, and the native pairing path.</p><aside class="caution"><strong>Testnet v1 only.</strong> The compact four-round Poseidon2 parameters are demo-only. An audited parameter set, a validated generator setup, and integrated range/opening proofs are required before mainnet.</aside></article>
+    </div>
+  </section>
+</main>
+<footer class="wrap footer"><span>XRayVault / Stellar Hacks: Full Orbit</span><div><a href="https://github.com/mahofmahof/xray-vault">Source ↗</a><a href="https://github.com/mahofmahof/xray-vault/blob/main/SECURITY.md">Security model ↗</a></div></footer>
 </body>
 </html>

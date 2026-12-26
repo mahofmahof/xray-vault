@@ -3,3 +3,13 @@ target/
 .DS_Store
 node_modules/
 .env
+.env.*
+*.log
+*.tmp
+*.swp
+*.pem
+*.key
+sdk/dist/
+lean/.lake/
+*.olean
+*.ilean

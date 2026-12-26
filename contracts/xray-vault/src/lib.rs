@@ -543,3 +543,6 @@ mod test {
         );
     }
 }
+
+#[cfg(test)]
+mod tests_extended;
